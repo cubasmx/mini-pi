@@ -1,0 +1,19 @@
+{
+  "name": "mini-pi",
+  "version": "1.0.0",
+  "description": "Mini orquestador de agente de código — el corazón de un coding agent desde cero",
+  "type": "commonjs",
+  "bin": {
+    "mini-pi": "./orquestador-simple.js"
+  },
+  "license": "GPL-3.0-only",
+  "author": "Julio Cubas <cubas.julio@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cubasmx/mini-pi.git"
+  },
+  "keywords": ["ai", "coding-agent", "orchestrator", "deepseek", "cli"],
+  "engines": {
+    "node": ">=18"
+  }
+}
