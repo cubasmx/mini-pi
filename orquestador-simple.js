@@ -306,31 +306,48 @@ async function main() {
   } else if (args.length > 0) {
     await modoNormal(args.join(" "));
   } else {
-    // Modo interactivo
-    const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+    // Modo interactivo con Tab para cambiar modo
+    let modo = "normal"; // "normal" | "plan"
+
+    const rl = readline.createInterface({
+      input: process.stdin,
+      output: process.stdout,
+      completer: (line) => {
+        // Tab cambia el modo, no completa
+        modo = modo === "normal" ? "plan" : "normal";
+        // Re-dibujar el prompt
+        rl.setPrompt(`[${modo === "normal" ? "⚡" : "📋"}] ${modo.toUpperCase()} > `);
+        rl.prompt(true);
+        return [[""], line];
+      }
+    });
+
     console.log("🧠 mini-pi — escribe 'salir' para terminar");
-    console.log("   Usa --plan para modo plan: /plan haz algo\n");
+    console.log("   [TAB] cambia entre modo normal ⚡ y plan 📋\n");
 
-    function preguntar() {
-      rl.question("> ", async (input) => {
-        if (input.toLowerCase() === "salir" || input.toLowerCase() === "exit") {
-          rl.close();
-          return;
-        }
-        try {
-          if (input.startsWith("/plan ")) {
-            await modoPlan(input.slice(6));
-          } else {
-            await modoNormal(input);
-          }
-        } catch (e) {
-          console.error("Error:", e.message);
-        }
-        preguntar();
-      });
-    }
+    rl.setPrompt(`[⚡] NORMAL > `);
+    rl.prompt();
 
-    preguntar();
+    rl.on("line", async (input) => {
+      if (input.toLowerCase() === "salir" || input.toLowerCase() === "exit") {
+        rl.close();
+        return;
+      }
+      try {
+        if (modo === "plan" || input.startsWith("/plan ")) {
+          const msg = input.startsWith("/plan ") ? input.slice(6) : input;
+          await modoPlan(msg);
+        } else {
+          await modoNormal(input);
+        }
+      } catch (e) {
+        console.error("Error:", e.message);
+      }
+      rl.setPrompt(`[${modo === "normal" ? "⚡" : "📋"}] ${modo.toUpperCase()} > `);
+      rl.prompt();
+    });
+
+    rl.on("close", () => process.exit(0));
   }
 }
 
